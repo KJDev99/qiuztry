@@ -1,14 +1,542 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Synonym Quiz</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #13141a;
+            --card: #1c1e27;
+            --border: #2a2d3a;
+            --pos: #22c55e;
+            --pos-bg: rgba(34, 197, 94, 0.1);
+            --neg: #f43f5e;
+            --neg-bg: rgba(244, 63, 94, 0.1);
+            --accent: #818cf8;
+            --accent-bg: rgba(129, 140, 248, 0.12);
+            --correct: #22c55e;
+            --wrong: #f43f5e;
+            --text: #e2e4f0;
+            --muted: #5c6080;
+            --opt-bg: #23263300;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 44px 20px 64px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 44px;
+        }
+
+        header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--accent);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 0.85rem;
+            letter-spacing: 0.4px;
+        }
+
+        #meta {
+            display: flex;
+            gap: 24px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 18px;
+        }
+
+        #meta span {
+            color: var(--accent);
+        }
+
+        #progress {
+            width: min(620px, 100%);
+            height: 4px;
+            background: var(--border);
+            border-radius: 99px;
+            margin-bottom: 36px;
+            overflow: hidden;
+        }
+
+        #prog-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #c084fc);
+            border-radius: 99px;
+            transition: width 0.45s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        #quiz-wrap {
+            width: min(620px, 100%);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 36px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .q-num {
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        /* Question word box */
+        .q-box {
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .q-box.pos {
+            background: var(--pos-bg);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .q-box.neg {
+            background: var(--neg-bg);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+        }
+
+        .q-word {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            color: var(--text);
+            line-height: 1.2;
+            flex: 1;
+        }
+
+        .q-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .q-uz {
+            font-size: 0.88rem;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .badge.pos {
+            background: var(--pos-bg);
+            color: var(--pos);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .badge.neg {
+            background: var(--neg-bg);
+            color: var(--neg);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .hint {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .opts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .opt {
+            background: #1e2130;
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 15px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.14s ease;
+        }
+
+        .opt:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .opt.correct {
+            border-color: var(--correct);
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--correct);
+            animation: pop .3s ease;
+        }
+
+        .opt.wrong {
+            border-color: var(--wrong);
+            background: rgba(244, 63, 94, 0.08);
+            color: var(--wrong);
+            animation: shake .35s ease;
+        }
+
+        .opt:disabled {
+            cursor: default;
+            transform: none !important;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1)
+            }
+
+            40% {
+                transform: scale(1.05)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-6px)
+            }
+
+            50% {
+                transform: translateX(6px)
+            }
+
+            75% {
+                transform: translateX(-4px)
+            }
+
+            100% {
+                transform: translateX(0)
+            }
+        }
+
+        #result {
+            margin-top: 18px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            min-height: 22px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        #result.correct {
+            color: var(--correct);
+        }
+
+        #result.wrong {
+            color: var(--wrong);
+        }
+
+        #next-btn {
+            display: none;
+            margin: 22px auto 0;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 13px 38px;
+            border-radius: 99px;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+            transition: all .2s;
+            box-shadow: 0 4px 20px rgba(129, 140, 248, 0.3);
+        }
+
+        #next-btn:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        /* Final */
+        #final {
+            display: none;
+            text-align: center;
+            padding: 56px 36px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            width: min(620px, 100%);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        #final .emo {
+            font-size: 3.5rem;
+            margin-bottom: 14px;
+        }
+
+        #final h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .big-score {
+            font-family: 'DM Serif Display', serif;
+            font-size: 5rem;
+            color: #c084fc;
+            line-height: 1;
+            margin: 14px 0;
+        }
+
+        #final-msg {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        #restart {
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            color: var(--accent);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 13px 34px;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: 0.4px;
+        }
+
+        #restart:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+    </style>
 </head>
 
 <body>
 
+    <header>
+        <h1>Synonym Pairs</h1>
+        <p>Ko'rsatilgan so'zning sinonimini toping</p>
+    </header>
+
+    <div id="meta">
+        <span>SAVOL <span id="qn">1</span>/20</span>
+        &nbsp;·&nbsp;
+        <span>TO'G'RI: <span id="cc">0</span></span>
+    </div>
+
+    <div id="progress">
+        <div id="prog-fill" style="width:5%"></div>
+    </div>
+
+    <div id="quiz-wrap">
+        <div class="card" id="qcard">
+            <div class="q-num" id="qlabel">SAVOL 01 / 20</div>
+
+            <div class="q-box" id="qbox">
+                <div class="q-word" id="qword"></div>
+                <div class="q-info">
+                    <div class="q-uz" id="quz"></div>
+                    <div class="badge" id="qbadge"></div>
+                </div>
+            </div>
+
+            <div class="hint">— Sinonimini tanlang</div>
+            <div class="opts" id="opts"></div>
+            <div id="result"></div>
+            <button id="next-btn" onclick="next()">Keyingi →</button>
+        </div>
+
+        <div id="final">
+            <div class="emo" id="femo">🏆</div>
+            <h2>Yakunlandi!</h2>
+            <div class="big-score" id="fscore"></div>
+            <p id="final-msg"></p>
+            <button id="restart" onclick="start()">🔄 Qaytadan boshlash</button>
+        </div>
+    </div>
+
+    <script>
+        // Each pair: [word1, word2] share uz+polarity. Quiz shows one, answer is the other.
+        const pairs = [
+            { w1: "generous", w2: "unstinting", uz: "saxiy", pol: "positive" },
+            { w1: "extravagant", w2: "immoderate", uz: "isrofgar", pol: "negative" },
+            { w1: "shrewd", w2: "astute", uz: "ziyrak", pol: "positive" },
+            { w1: "cunning", w2: "sly", uz: "ayyor", pol: "negative" },
+            { w1: "resolute", w2: "dogged", uz: "matonatli", pol: "positive" },
+            { w1: "stubborn", w2: "obstinate", uz: "o'jar", pol: "negative" },
+            { w1: "sober", w2: "serious", uz: "hushyor", pol: "positive" },
+            { w1: "morose", w2: "sullen", uz: "xafa", pol: "negative" },
+            { w1: "thrifty", w2: "frugal", uz: "tejamkor", pol: "positive" },
+            { w1: "stingy", w2: "parsimonious", uz: "xasis", pol: "negative" },
+            { w1: "witty", w2: "pithy", uz: "aqlli", pol: "positive" },
+            { w1: "brusque", w2: "terse", uz: "qo'pol", pol: "negative" },
+            { w1: "diligent", w2: "industrious", uz: "tirishqoq", pol: "positive" },
+            { w1: "work-obsessed", w2: "workaholic", uz: "ko'p ishlaydigan", pol: "negative" },
+            { w1: "tolerant", w2: "open-minded", uz: "chidamli", pol: "positive" },
+            { w1: "unprincipled", w2: "unscrupulous", uz: "saviyasiz", pol: "negative" },
+            { w1: "idealistic", w2: "principled", uz: "xayolparast", pol: "positive" },
+            { w1: "dogmatic", w2: "inflexible", uz: "aqidaparast", pol: "negative" },
+            { w1: "chatty", w2: "talkative", uz: "ko'pgap", pol: "positive" },
+            { w1: "verbose", w2: "garrulous", uz: "vaysaqi", pol: "negative" },
+        ];
+
+        // Build full word pool for wrong answers
+        const allWords = pairs.flatMap(p => [p.w1, p.w2]);
+
+        function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+        let questions = [], cur = 0, correct = 0, answered = false;
+
+        function start() {
+            // Each pair generates 2 questions (show w1→find w2, show w2→find w1)
+            // Pick random 10 pairs → 20 questions
+            const pool = shuffle(pairs).slice(0, 10);
+            questions = [];
+            pool.forEach(p => {
+                questions.push({ q: p.w1, ans: p.w2, uz: p.uz, pol: p.pol });
+                questions.push({ q: p.w2, ans: p.w1, uz: p.uz, pol: p.pol });
+            });
+            questions = shuffle(questions).slice(0, 20);
+            cur = 0; correct = 0; answered = false;
+            document.getElementById('final').style.display = 'none';
+            document.getElementById('qcard').style.display = 'block';
+            updateMeta();
+            render();
+        }
+
+        function updateMeta() {
+            document.getElementById('qn').textContent = cur + 1;
+            document.getElementById('cc').textContent = correct;
+            document.getElementById('prog-fill').style.width = ((cur / 20) * 100 + 5) + '%';
+        }
+
+        function render() {
+            answered = false;
+            const q = questions[cur];
+            document.getElementById('qlabel').textContent = `SAVOL ${String(cur + 1).padStart(2, '0')} / 20`;
+
+            const box = document.getElementById('qbox');
+            box.className = 'q-box ' + (q.pol === 'positive' ? 'pos' : 'neg');
+            document.getElementById('qword').textContent = q.q;
+            document.getElementById('quz').textContent = q.uz;
+            const badge = document.getElementById('qbadge');
+            badge.className = 'badge ' + (q.pol === 'positive' ? 'pos' : 'neg');
+            badge.textContent = q.pol === 'positive' ? '✅ Positive' : '❌ Negative';
+
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = '';
+            document.getElementById('next-btn').style.display = 'none';
+
+            // Build options: answer + 3 random wrong words (not the question word, not the answer)
+            const wrongPool = allWords.filter(w => w !== q.q && w !== q.ans);
+            const wrongs = shuffle(wrongPool).slice(0, 3);
+            const opts = shuffle([q.ans, ...wrongs]);
+
+            const div = document.getElementById('opts');
+            div.innerHTML = '';
+            opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = 'opt';
+                btn.textContent = o;
+                btn.onclick = () => pick(btn, o, q.ans);
+                div.appendChild(btn);
+            });
+        }
+
+        function pick(btn, sel, ans) {
+            if (answered) return;
+            answered = true;
+            document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+            const res = document.getElementById('result');
+            if (sel === ans) {
+                btn.classList.add('correct');
+                res.textContent = "✓ To'g'ri!";
+                res.className = 'correct';
+                correct++;
+                document.getElementById('cc').textContent = correct;
+            } else {
+                btn.classList.add('wrong');
+                res.textContent = `✗ Noto'g'ri. To'g'ri javob: "${ans}"`;
+                res.className = 'wrong';
+                document.querySelectorAll('.opt').forEach(b => { if (b.textContent === ans) b.classList.add('correct'); });
+            }
+            if (cur < 19) document.getElementById('next-btn').style.display = 'block';
+            else setTimeout(showFinal, 900);
+        }
+
+        function next() { cur++; updateMeta(); render(); }
+
+        function showFinal() {
+            document.getElementById('qcard').style.display = 'none';
+            document.getElementById('prog-fill').style.width = '100%';
+            document.getElementById('final').style.display = 'block';
+            document.getElementById('fscore').textContent = correct + ' / 20';
+            const p = (correct / 20) * 100;
+            let e = '🌱', m = '';
+            if (p === 100) { e = '🏆'; m = 'Mukammal! Barcha sinonimlarni to\'g\'ri topdingiz!'; }
+            else if (p >= 80) { e = '🌟'; m = 'Ajoyib natija!'; }
+            else if (p >= 60) { e = '👍'; m = 'Yaxshi, lekin yana mashq kerak.'; }
+            else if (p >= 40) { e = '📚'; m = 'Ko\'proq takrorlang!'; }
+            else { e = '🌱'; m = 'Yana urinib ko\'ring!'; }
+            document.getElementById('femo').textContent = e;
+            document.getElementById('final-msg').textContent = m;
+        }
+
+        start();
+    </script>
 </body>
 
 </html>
