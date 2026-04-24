@@ -372,7 +372,7 @@
     </header>
 
     <div id="meta">
-        <span>SAVOL <span id="qn">1</span>/20</span>
+        <span>SAVOL <span id="qn">1</span>/40</span>
         &nbsp;·&nbsp;
         <span>TO'G'RI: <span id="cc">0</span></span>
     </div>
@@ -442,14 +442,13 @@
 
         function start() {
             // Each pair generates 2 questions (show w1→find w2, show w2→find w1)
-            // Pick random 10 pairs → 20 questions
-            const pool = shuffle(pairs).slice(0, 10);
+            // All 20 pairs → 40 questions
             questions = [];
-            pool.forEach(p => {
+            pairs.forEach(p => {
                 questions.push({ q: p.w1, ans: p.w2, uz: p.uz, pol: p.pol });
                 questions.push({ q: p.w2, ans: p.w1, uz: p.uz, pol: p.pol });
             });
-            questions = shuffle(questions).slice(0, 20);
+            questions = shuffle(questions);
             cur = 0; correct = 0; answered = false;
             document.getElementById('final').style.display = 'none';
             document.getElementById('qcard').style.display = 'block';
@@ -460,13 +459,13 @@
         function updateMeta() {
             document.getElementById('qn').textContent = cur + 1;
             document.getElementById('cc').textContent = correct;
-            document.getElementById('prog-fill').style.width = ((cur / 20) * 100 + 5) + '%';
+            document.getElementById('prog-fill').style.width = ((cur / 40) * 100 + 2.5) + '%';
         }
 
         function render() {
             answered = false;
             const q = questions[cur];
-            document.getElementById('qlabel').textContent = `SAVOL ${String(cur + 1).padStart(2, '0')} / 20`;
+            document.getElementById('qlabel').textContent = `SAVOL ${String(cur + 1).padStart(2, '0')} / 40`;
 
             const box = document.getElementById('qbox');
             box.className = 'q-box ' + (q.pol === 'positive' ? 'pos' : 'neg');
@@ -513,7 +512,7 @@
                 res.className = 'wrong';
                 document.querySelectorAll('.opt').forEach(b => { if (b.textContent === ans) b.classList.add('correct'); });
             }
-            if (cur < 19) document.getElementById('next-btn').style.display = 'block';
+            if (cur < 39) document.getElementById('next-btn').style.display = 'block';
             else setTimeout(showFinal, 900);
         }
 
@@ -523,8 +522,8 @@
             document.getElementById('qcard').style.display = 'none';
             document.getElementById('prog-fill').style.width = '100%';
             document.getElementById('final').style.display = 'block';
-            document.getElementById('fscore').textContent = correct + ' / 20';
-            const p = (correct / 20) * 100;
+            document.getElementById('fscore').textContent = correct + ' / 40';
+            const p = (correct / 40) * 100;
             let e = '🌱', m = '';
             if (p === 100) { e = '🏆'; m = 'Mukammal! Barcha sinonimlarni to\'g\'ri topdingiz!'; }
             else if (p >= 80) { e = '🌟'; m = 'Ajoyib natija!'; }
